@@ -151,6 +151,19 @@ func run() -> void:
 	game.pause_game()
 	check(game.touches.is_empty() and game.race.held.is_empty(), "Pausing must clear accelerator and steering")
 	check(not game.touch_manual and not game.race.manual_pending, "Pausing must clear manual state")
+
+	game.turn_prompt = game.TurnPrompt.new()
+	game.add_child(game.turn_prompt)
+	game.turn_prompt.visible = false
+	game.mode = Sprint.Mode.RIDING
+	finger(game, 1, pad, true)
+	game.check_orientation(Vector2(1280,720))
+	check(not game.turn_prompt.visible and game.mode == Sprint.Mode.RIDING, "Landscape must not show the turn prompt or pause")
+	game.check_orientation(Vector2(1280,2770))
+	check(game.turn_prompt.visible, "Upright phone must show the turn prompt")
+	check(game.mode == Sprint.Mode.PAUSED and game.touches.is_empty(), "Upright phone must pause the ride and drop held fingers")
+	game.check_orientation(Vector2(1280,720))
+	check(not game.turn_prompt.visible and game.mode == Sprint.Mode.PAUSED, "Turning back must hide the prompt and leave the race paused")
 	print("Control checks: %d failures" % failures)
 	game.queue_free()
 	await process_frame
